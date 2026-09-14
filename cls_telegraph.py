@@ -78,6 +78,14 @@ def _make_sign(params):
     return hashlib.md5(sha1.encode()).hexdigest()
 
 
+def _fetch_timeout():
+    connect = float(os.environ.get("FETCH_CONNECT_TIMEOUT", "5"))
+    read = float(os.environ.get("FETCH_READ_TIMEOUT", "15"))
+    if connect <= 0 or read <= 0:
+        raise ValueError("FETCH_CONNECT_TIMEOUT and FETCH_READ_TIMEOUT must be positive")
+    return connect, read
+
+
 def fetch_v1(last_time=None, count=20, category=""):
     """通过 v1 API 获取电报列表（支持深度分页）"""
     ts = int(_time.time()) if last_time is None else last_time
@@ -94,7 +102,9 @@ def fetch_v1(last_time=None, count=20, category=""):
     attempts = max(1, int(os.environ.get("FETCH_RETRIES", "10")))
     for attempt in range(attempts):
         try:
-            resp = requests.get(API_V1_URL, params=params, headers=HEADERS, timeout=(5, 15))
+            resp = requests.get(
+                API_V1_URL, params=params, headers=HEADERS, timeout=_fetch_timeout()
+            )
             resp.raise_for_status()
             data = resp.json()
             if not isinstance(data, dict) or data.get("errno") not in (None, 0, "0"):

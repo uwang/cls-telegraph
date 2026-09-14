@@ -319,7 +319,8 @@ docker compose logs --tail=100 archive
 ### 弱网重试
 
 - v1 抓取每页默认最多尝试 `FETCH_RETRIES=10` 次，失败后随机等待 2–4 秒，
-  重试当前分页游标；连接/读取超时分别为 5/15 秒。网络、JSON 或字段异常重试，合法空页正常结束。
+  重试当前分页游标；连接/读取超时分别由 `FETCH_CONNECT_TIMEOUT` 和
+  `FETCH_READ_TIMEOUT` 配置，默认 5/15 秒。网络、JSON 或字段异常重试，合法空页正常结束。
 - 整日归档失败默认 `ARCHIVE_RETRY_SECONDS=300` 秒后重试，单次归档最长一小时。
   下载完成后原子替换 Markdown；失败不会覆盖原有文件。
 - Bark 使用复用连接的 Session，POST JSON 到 `/push`，连接/读取超时分别为 5/15 秒。

@@ -106,3 +106,13 @@ class FetchRetryTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 cli.fetch_v1()
         self.assertEqual(get.call_count, 2)
+
+    def test_fetch_timeout_can_be_configured(self):
+        response = Mock()
+        response.json.return_value = {'data': {'roll_data': []}}
+        with patch.dict(os.environ, {
+            'FETCH_CONNECT_TIMEOUT': '10',
+            'FETCH_READ_TIMEOUT': '60',
+        }), patch.object(cli.requests, 'get', return_value=response) as get:
+            self.assertEqual(cli.fetch_v1(), [])
+        self.assertEqual(get.call_args.kwargs['timeout'], (10.0, 60.0))
