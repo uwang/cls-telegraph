@@ -30,6 +30,17 @@ uv sync
 uv run python -m unittest discover -s tests -p 'test_*.py' -v
 ```
 
+## 跨仓库兼容性契约
+
+作为 `economic-crisis` 自动摄入链的采集层，本仓库通过 `collector_contract.py` 声明支持的契约版本与能力。知识库在 `.github/ingest-contract.json` 中固定采集器完整 commit，并声明必需能力。校验命令只依赖 Python 标准库：
+
+```bash
+python3 collector_contract.py --repo /path/to/economic-crisis \
+  --collector-commit "$(git rev-parse HEAD)" --json-output contract.json
+```
+
+当前契约覆盖归档 CLI、日期 Markdown 输出、输出目录及 `FETCH_CONNECT_TIMEOUT`、`FETCH_READ_TIMEOUT`、`FETCH_RETRIES` 环境变量。版本、能力或实际 checkout SHA 不匹配时命令返回非零状态。
+
 测试覆盖：
 
 | 文件 | 内容 |

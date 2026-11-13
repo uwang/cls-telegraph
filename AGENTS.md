@@ -36,6 +36,13 @@ uv run cls-telegraph -h    # 或 uv run cls_telegraph.py
 uv run python -m unittest discover -s tests -p 'test_*.py' -v
 ```
 
+## 跨仓库契约
+
+- `collector_contract.py` 是采集器支持的契约版本和能力集合的唯一代码定义，必须保持只依赖 Python 标准库，以便消费方在安装依赖和执行网络采集前快速失败。
+- `economic-crisis/.github/ingest-contract.json` 固定采集器完整 SHA 并声明必需能力；采集器发布前必须用实际 checkout SHA 校验该清单。
+- 新增兼容能力时扩展 capability；删除能力、改变 `--archive/--date/--output-dir` 语义、日期输出路径或 `FETCH_*` 配置语义时提升契约版本并提供迁移方案。
+- 发布前运行完整 unittest；消费方只能固定已推送且通过完整测试的 40 位 commit SHA。
+
 ## API 体系
 
 项目使用了两套 API，各有分工：
